@@ -125,7 +125,7 @@ def process_contact(message):
             return False
 
         registered_phone = normalize_phone_number(
-            registration.data.get('phone_number1', '')
+            registration.data.get('phone_number', '')
         )
 
         telegram_phone = normalize_phone_number(

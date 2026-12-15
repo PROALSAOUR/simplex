@@ -54,7 +54,7 @@ def all_stores(request):
         
     search = request.GET.get('search', '').strip()
     if search:
-        filters = Q(name__icontains=search) | Q(phone_number1__icontains=search)
+        filters = Q(name__icontains=search) 
         stores = stores.filter(filters)
     # ── ترتيب ──────────────────────────────────────────
     VALID_SORTS = {

@@ -20,10 +20,8 @@ def create_pending_registration(cleaned_data):
     """إنشاء عملية تسجيل مؤقتة دون إنشاء حساب المستخدم."""
 
     data = {
-        'username': cleaned_data['username'],
-        'name': cleaned_data['name'],
+        'phone_number': cleaned_data['phone_number'],
         'store_name': cleaned_data['store_name'],
-        'phone_number1': cleaned_data['phone_number1'],
     }
 
     return PendingRegistration.objects.create(
@@ -53,19 +51,15 @@ def complete_registration(registration_id):
         raise ValidationError('يجب التحقق من الحساب أولاً.')
 
     # التأكد من عدم استخدام البيانات مرة أخرى
-    if User.objects.filter(
-        username=registration.data['username']
-    ).exists():
-        raise ValidationError('اسم المستخدم مستخدم بالفعل.')
-
-    if Store.objects.filter(
-        phone_number1=registration.data['phone_number1']
-    ).exists():
+    phone_number = registration.data['phone_number']
+     # التأكد من عدم استخدام رقم الهاتف مسبقاً
+    if UserProfile.objects.filter(phone_number=phone_number).exists():
         raise ValidationError('رقم الهاتف مستخدم بالفعل.')
 
     # إنشاء المستخدم
+    # نستخدم رقم الهاتف كـ username داخلياً لتوافق Django User
     user = User(
-        username=registration.data['username'],
+        username=phone_number,
         password=registration.password_hash
     )
     user.save()
@@ -74,14 +68,13 @@ def complete_registration(registration_id):
     UserProfile.objects.create(
         user=user,
         user_type='vendor',
-        name=registration.data['name']
+        phone_number=phone_number
     )
 
     # إنشاء المتجر
     Store.objects.create(
         owner=user,
         name=registration.data['store_name'],
-        phone_number1=registration.data['phone_number1']
     )
     
     TelegramAccount.objects.create(

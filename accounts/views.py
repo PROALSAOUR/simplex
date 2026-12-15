@@ -5,16 +5,15 @@ from django.core.exceptions import ValidationError
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_POST
 from django.contrib.auth import update_session_auth_hash 
-from django.db import transaction
 from django.utils import timezone
 from django.contrib import messages
 from notifications.services import create_telegram_link_token
 from notifications.models import TelegramLinkToken
 
-from accounts.models import PendingRegistration 
+from accounts.models import PendingRegistration, UserProfile 
 from accounts.services import create_pending_registration , complete_registration
 from accounts.forms import *
-from accounts.validators import validate_username, get_redirect_url_for_user,  get_user_type 
+from accounts.validators import  get_redirect_url_for_user,  get_user_type 
 from accounts.verification import *
 
 
@@ -61,8 +60,6 @@ def store_details(request, sid):
                 "instagram": store.instagram,
                 "tiktok": store.tiktok,
 
-                "phone_number1": store.phone_number1,
-
                 "logo_url": store.logo.url if store.logo else "",
             })
 
@@ -94,29 +91,6 @@ def store_details(request, sid):
         context
     )
 
-def check_username(request):
-    """دالة التحقق من اليوزرنيم بشكل مباشر عند انشاء حساب"""
-    
-    username = request.GET.get('username')
-    current_user_id = request.GET.get('current_user_id')        
-    try:
-        current_user_id = int(current_user_id)
-    except (TypeError, ValueError):
-        current_user_id = None
-
-    try:
-        validate_username(username, current_user_id)
-    except ValidationError as e:
-        return JsonResponse({
-            "status": "error",
-            "message": " ".join(e.messages)
-        })
-
-    return JsonResponse({
-        "status": "success",
-        "message": "متاح"
-    })
-
 def check_phone_number(request):
     """
     دالة التحقق من رقم الهاتف بشكل مباشر
@@ -140,7 +114,7 @@ def check_phone_number(request):
     })
 
 def log_in(request): 
-    """الدالة المسؤولة عن صفحة تسجيل الدخول لكل من الادارة و اللبائعين"""
+    """الدالة المسؤولة عن صفحة تسجيل الدخول للبائعين"""
 
     # لو المستخدم مسجل دخوله بالفعل جيب الرابط المناسب وقم بتحويله اليه
     if request.user.is_authenticated:
@@ -152,7 +126,7 @@ def log_in(request):
     if request.method == 'POST' and form.is_valid():
         user = authenticate(
             request,
-            username=form.cleaned_data.get('username'),
+            phone_number=form.cleaned_data.get('phone_number'),
             password= form.cleaned_data.get('password')
             )
         if user:                
@@ -160,7 +134,7 @@ def log_in(request):
             login(request, user)
             return redirect(redirect_url or 'landing_page')
             
-        form.add_error(None, "اسم المستخدم أو كلمة المرور غير صحيحة")
+        form.add_error(None, "رقم الهاتف أو كلمة المرور غير صحيحة")
             
     context = {
         'form': form,
@@ -310,23 +284,16 @@ def finish_registration(request, registration_id):
         completed_at__isnull=False
     )
 
-    if request.session.get('completed_registration_id') != str(registration.id):
-        return redirect('accounts:sign_up')
+    profile = UserProfile.objects.select_related('user').filter(
+        phone_number=registration.data['phone_number']
+    ).first()
 
-    user = registration.user if hasattr(registration, 'user') else None
+    if not profile:
+        messages.error(request, 'تعذر العثور على حساب المستخدم.')
+        return redirect('accounts:log_in')
 
-    if not user:
-        from django.contrib.auth import get_user_model
-
-        User = get_user_model()
-
-        user = User.objects.filter(
-            username=registration.data['username']
-        ).first()
-
-    if not user:
-        messages.error(request, 'تعذر العثور على الحساب.')
-        return redirect('accounts:sign_up')
+    # استخراج كائن User المرتبط بالملف الشخصي.
+    user = profile.user
 
     login(
         request,
@@ -334,15 +301,15 @@ def finish_registration(request, registration_id):
         backend='django.contrib.auth.backends.ModelBackend'
     )
 
+    # تنظيف بيانات التسجيل من الجلسة.
     request.session.pop('pending_registration_id', None)
-    request.session.pop('completed_registration_id', None)
     request.session.pop('telegram_link', None)
+    request.session.pop('completed_registration_id', None)
 
-    messages.success(request, 'مرحباً بك في Simplex!')
+    return redirect(get_redirect_url_for_user(user))
 
-    return redirect('store:vendors_dashboard')
-
-# دوال صفحات نسيان كلمة السر =========================
+# =========================
+# دوال صفحات نسيان كلمة السر 
 
 def forget_password(request):
 

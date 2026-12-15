@@ -20,8 +20,10 @@ document.addEventListener("DOMContentLoaded", () => {
         const facebook = document.getElementById("id_facebook");
         const instagram = document.getElementById("id_instagram");
         const tiktok = document.getElementById("id_tiktok");
+
+        // #change:  معالجة تيليجرام ورقم الهاتف حيث انهم غير موجودين حاليا بالصفحة
         const telegram = document.getElementById("id_telegram");
-        const phone = document.getElementById("id_phone_number1");
+        const phone = document.getElementById("id_phone_number");
 
         const facebookLink = document.getElementById("facebook_link");
         const instagramLink = document.getElementById("instagram_link");

@@ -15,7 +15,6 @@ urlpatterns = [
     path('registration/complete/<uuid:registration_id>/', complete_pending_registration, name='complete_pending_registration' ),
     path( 'registration/finish/<uuid:registration_id>/', finish_registration, name='finish_registration'),
     
-    path('check/username/', check_username, name='check_username'),
     path('check/phone-number/', check_phone_number, name='check_phone_number'),
     
     path('forget-password/', forget_password, name='forget_password'),

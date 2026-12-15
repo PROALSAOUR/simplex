@@ -464,9 +464,10 @@
                         {% if product.store.whatsapp %}
                             <a class="whatsapp" href="{{ product.store.whatsapp }}" draggable="false"><i class="fa-brands fa-whatsapp"></i></a>
                         {% endif %}
+                        {% comment %} #change-later ايجاد طريقة لاظهار رقم المتجر للزبوندون طلب اعادة ادخاله من الزبون 
                         {% if product.store.phone_number1 %}
                             <a class="phone-call" href="{{ product.store.phone_number1 }}" draggable="false"><i class="fa-solid fa-phone"></i></a>
-                        {% endif %}
+                        {% endif %} {% endcomment %}
                     </div> 
                 </section>
 

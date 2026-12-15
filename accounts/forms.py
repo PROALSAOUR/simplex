@@ -1,25 +1,13 @@
 from django import forms
-from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
 
 from Project.utils import compress_image
 from Project.validators import validate_image_file
 from accounts.models import Store, UserProfile
-from accounts.validators import validate_username, validate_phone_number
+from accounts.validators import  validate_phone_number
 
 # نموذج انشاء حساب
-class StoreRegisterForm(forms.ModelForm):
-    username = forms.CharField(
-        label='المعرف',
-        help_text = 'المعرف هو اسم المستخدم الذي ستسجل به الدخول. يجب أن يتكون من أحرف إنجليزية وأرقام فقط، ولا يحتوي على فراغات.',
-        error_messages={
-            'required': 'اسم المستخدم مطلوب',
-            'invalid': 'اسم المستخدم غير صالح',
-        },
-        widget=forms.TextInput(attrs={
-            'placeholder': '(مثل: example1)'
-        })
-    )
+class StoreRegisterForm(forms.Form):
     password = forms.CharField(
         label='كلمة المرور',
         help_text = "كلمة المرور يجب أن تكون قوية وتتكون من 4 أحرف على الأقل، وتشمل حروفًا وأرقامًا \n (في حال نسيان كلمة المرور سوف يتوجب عليك التواصل يدويا مع خدمة العملاء لتغييرها لذا يرجى حفظها جيدا.)",
@@ -44,9 +32,9 @@ class StoreRegisterForm(forms.ModelForm):
             'required': 'اسم المتجر مطلوب',
         }
     )
-    phone_number1 = forms.CharField(
+    phone_number = forms.CharField(
         label='رقم الهاتف',
-        help_text = 'رقم الهاتف الذي سوف نتواصل معك من خلاله لتفعيل حسابك,ملاحظة: يجب ان يكون مربوطاً بواتساب.',
+        help_text = 'رقم الهاتف الذي سوف نتواصل معك من خلاله لتفعيل حسابك,ملاحظة: يجب ان يكون مربوطاً بتيليجرام.',
         min_length=8,
         max_length=15,
         error_messages={
@@ -55,14 +43,7 @@ class StoreRegisterForm(forms.ModelForm):
             'max_length': 'رقم الهاتف طويل جداً، الحد الأقصى 15 رقم.',
         }
     )
-    class Meta:
-        model = UserProfile
-        fields = ['name']
-        error_messages = {
-            'name': {
-                'required': 'الاسم مطلوب',
-            }
-        }
+
     def clean_store_name(self):
         store_name = self.cleaned_data["store_name"].strip()
 
@@ -85,32 +66,23 @@ class StoreRegisterForm(forms.ModelForm):
             if password != confirm_password:
                 raise ValidationError("كلمتا المرور غير متطابقتين")
         return cleaned_data
-    # username check
-    def clean_username(self):
-        # يتم التحقق بالقالب بشكل مباشر ايضا لكن يوجد تحقق هنا ايضا لضمان العمل بشكل سليم
-        username = self.cleaned_data.get('username')
-        validate_username(username)  # تحقق من صحة اليوزر نيم باستخدام الدالة في validators.py
-        # منع التكرار
-        if User.objects.filter(username=username).exists():
-            raise ValidationError("اسم المستخدم موجود بالفعل")
 
-        return username
-    # phone_number1 validation
-    def clean_phone_number1(self):
-        phone_number1 = self.cleaned_data.get('phone_number1')
-        phone_number1 = validate_phone_number(phone_number1)  # تحقق من صحة رقم الهاتف باستخدام الدالة في validators.py
+    # phone_number validation
+    def clean_phone_number(self):
+        phone_number = self.cleaned_data.get('phone_number')
+        phone_number = validate_phone_number(phone_number)  # تحقق من صحة رقم الهاتف باستخدام الدالة في validators.py
         # التحقق مما إذا كان الرقم مسجلاً لأحد المتاجر مسبقًا
-        if Store.objects.filter(phone_number1=phone_number1).exists():
+        if UserProfile.objects.filter(phone_number=phone_number).exists():
             raise ValidationError("رقم الهاتف مستخدم بالفعل. يرجى التواصل مع الدعم الفني في حال كنت متأكداً انك لم تسجل به مسبقاً لحل المشكلة.")
-        return phone_number1
+        return phone_number
 
 # نموذج تسجيل الدخول
 class LoginForm(forms.Form):
-    username = forms.CharField(
-        label="المعرف",
-        help_text="ادخل المعرف الذي استخدمته عند انشاء حسابك",
+    phone_number = forms.CharField(
+        label="رقم الهاتف",
+        help_text="ادخل رقم الهاتف الذي استخدمته عند انشاء حسابك",
         error_messages={
-            'required': 'المعرف مطلوب',
+            'required': 'رقم الهاتف مطلوب',
         }
     )
 
@@ -319,33 +291,9 @@ class StoreUpdateForm(forms.ModelForm):
             
 class StoreAdminUpdateForm(StoreUpdateForm):
     class Meta(StoreUpdateForm.Meta):
-        # نموذج الإدارة يحتوي أيضًا على حالة المتجر ورقم الهاتف 
+        # نموذج الإدارة يحتوي أيضًا على حالة المتجر  
         fields = StoreUpdateForm.Meta.fields + [
             'status',
-            'phone_number1',
         ]
 
-    def clean_phone_number1(self):
-        # التحقق من رقم الهاتف وعدم تكراره في متجر آخر
-        phone_number1 = self.cleaned_data.get('phone_number1')
-
-        if not phone_number1:
-            return phone_number1
-
-        phone_number1 = validate_phone_number(phone_number1)
-
-        existing_stores = Store.objects.filter(
-            phone_number1=phone_number1
-        )
-
-        if self.instance.pk:
-            existing_stores = existing_stores.exclude(
-                pk=self.instance.pk
-            )
-
-        if existing_stores.exists():
-            raise ValidationError(
-                "رقم الهاتف مستخدم بالفعل. يرجى التواصل مع الدعم الفني في حال كنت متأكداً أن الرقم غير مسجل مسبقاً."
-            )
-
-        return phone_number1        
+    

@@ -1,24 +1,7 @@
 # ملف مخصص لدوال التحقق من البيانات في النماذج مثل التحقق من صحة رقم الهاتف او اليوزر نيم او اي تحقق اخر ممكن نحتاجه في المستقبل
 import phonenumbers, re
 from django.core.exceptions import ValidationError
-from django.contrib.auth.models import User
 
-def validate_username(username, current_user_id=None):    
-    """هذه الدالة تتحقق من صحة اليوزر نيم بحيث لا يحتوي على مسافات ويحتوي فقط على أحرف إنجليزية وأرقام و_ ويكون طوله 4 أحرف على الأقل"""
-    # منع المسافات
-    if ' ' in username:
-        raise ValidationError("اسم المستخدم لا يجب أن يحتوي على مسافات")
-    #  فقط أحرف إنجليزية + أرقام + _
-    if not re.match(r'^[a-zA-Z0-9_]+$', username):
-        raise ValidationError("اسم المستخدم يجب أن يحتوي على أحرف إنجليزية وأرقام فقط")
-    if len(username) < 4:
-        raise ValidationError("اسم المستخدم يجب أن يكون 4 أحرف على الأقل")
-    # منع استعمال يوزر مستعمل مسبقا
-    qs = User.objects.filter(username=username) 
-    if current_user_id is not None: # لو كان عم يسأل بدالة تعديل الحساب عن المعرف الخاص به 
-        qs = qs.exclude(pk=current_user_id)
-    if qs.exists():
-        raise ValidationError("هذا المعرف مستعمل مسبقًا، رجاءً اختر معرفاً آخر.")
 
 def validate_phone_number(phone_number):
     """هذه الدالة تتحقق من صحة رقم الهاتف بحيث يكون رقم ليبي صالح ويتم تحويله لصيغة دولية موحدة"""

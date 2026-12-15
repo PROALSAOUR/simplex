@@ -25,17 +25,19 @@
                 </div>
             {% endif %}
 
-            <div class="field {% if form.username.errors %}has-error{% endif %}">
-                <label for="username">{{ form.username.label }}</label>
+            <div class="field {% if form.phone_number.errors %}has-error{% endif %}">
+                <label for="phone_number">{{ form.phone_number.label }}</label>
                 <div class="input">
-                    <input id="username" name="username" type="text" placeholder="ادخل المعرف الخاص بك ..." autocomplete="off" >
-                    <i class="fa-solid fa-at"></i>
+                    <input id="phone_number" name="phone_number" type="text" placeholder="ادخل رقم الهاتف الخاص بك ..." autocomplete="off" >
+                    <i class="fa-solid fa-phone"></i>
                 </div>
-                {% if form.username.errors %}
-                    <span class="help-text"> {{ form.username.errors.0 }} </span>
-                {% else %}
-                    <span class="help-text">{{ form.username.help_text }}</span>
-                {% endif %}
+                <span class="help-text"> 
+                    {% if form.phone_number.errors %}
+                        {{ form.phone_number.errors.0 }}
+                    {% else %}
+                        {{ form.phone_number.help_text }}
+                    {% endif %}
+                </span>
             
             </div>
 
