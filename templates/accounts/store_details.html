@@ -54,13 +54,19 @@
             <div class="panel-content">
                 <div class="fields-container">
 
-                    <div class="field">
+                    <div class="field {% if form.owner_name.errors %}has-error{% endif %} ">
                         <label for="{{ form.owner_name.id_for_label }}">{{ form.owner_name.label }}</label>
                         <div class="input">
                             {{ form.owner_name }}
                             <i class="fa-solid fa-user"></i>
                         </div>
-                        <span class="help-text">{{ form.owner_name.help_text }}</span>
+                        <span class="help-text">
+                            {% if form.owner_name.errors %}
+                                {{ form.owner_name.errors.0 }}
+                            {% else %}
+                                {{ form.owner_name.help_text }}
+                            {% endif %}
+                        </span>
                     </div>
                     
                     <div class="field">
@@ -93,11 +99,13 @@
                             {{ form.name }}
                             <i class="fa-solid fa-shop"></i>
                         </div>
-                        {% if form.name.errors %}
-                            <span class="help-text"> {{ form.name.errors.0 }} </span>
-                        {% else %}
-                            <span class="help-text">{{ form.name.help_text }}</span>
-                        {% endif %}
+                        <span class="help-text">
+                            {% if form.name.errors %}
+                                {{ form.name.errors.0 }}
+                            {% else %}
+                                {{ form.name.help_text }}
+                            {% endif %}
+                        </span>
                     </div>
 
 
@@ -134,11 +142,13 @@
                                     {{ form.status }}
                                 </div>
                             </div>
-                            {% if form.status.errors %}
-                                <span class="help-text"> {{ form.status.errors.0 }}</span>
-                            {% else %}
-                                <span class="help-text">{{ form.status.help_text }}</span>
-                            {% endif %}
+                            <span class="help-text">
+                                {% if form.status.errors %}
+                                    {{ form.status.errors.0 }}
+                                {% else %}
+                                    {{ form.status.help_text }}
+                                {% endif %}
+                            </span>
                         </div>
 
                     </div>
@@ -159,15 +169,13 @@
             <div class="panel-content">
                 <div class="fields-container">
                     <div class="field image-field {% if form.logo.errors %}has-error{% endif %}">
-                        {% if form.logo.errors %}
-                            <span class="help-text">
+                        <span class="help-text"> 
+                            {% if form.logo.errors %}
                                 {{ form.logo.errors.0 }}
-                            </span>
-                        {% else %}
-                            <span class="help-text">
+                            {% else %}
                                 {{ form.logo.help_text }}
-                            </span>
-                        {% endif %}
+                            {% endif %}
+                        </span>
 
                         <!-- المعاينة -->
                         <div class="preview_box" id="logo_preview_box" >
@@ -241,11 +249,13 @@
                             <label for="{{ form.check_orders.id_for_label }}">{{ form.check_orders.label }}</label>
                             <input type="checkbox" name="check_orders" id="id_check_orders" checked>
                         </div>
-                        {% if form.check_orders.errors %}
-                            <span class="help-text"> {{ form.check_orders.errors.0 }} </span>
-                        {% else %}
-                            <span class="help-text">{{ form.check_orders.help_text }}</span>
-                        {% endif %}
+                        <span class="help-text"> 
+                            {% if form.check_orders.errors %}
+                                {{ form.check_orders.errors.0 }}
+                            {% else %}
+                                {{ form.check_orders.help_text }}
+                            {% endif %}
+                        </span>
                             
                     </div>
 

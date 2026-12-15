@@ -620,7 +620,7 @@ def edit_product(request, pid):
             ) == "XMLHttpRequest":
 
                 return JsonResponse({
-                    "success": True,
+                    "status": "success",
                     "message": "تم تعديل المنتج بنجاح",
                     "redirect_url": redirect_url,
                 })
@@ -640,12 +640,11 @@ def edit_product(request, pid):
 
             return JsonResponse(
                 {
-                    "success": False,
+                    "status": "error",
                     "errors": form.errors.get_json_data(),
                     "non_field_errors":
                         form.non_field_errors().get_json_data(),
                 },
-                status=400
             )
 
         # ================================================================

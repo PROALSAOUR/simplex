@@ -99,7 +99,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
             const data = await response.json();
 
-            if (data.success) {
+            if (data.status === "success") {
                 showToast(
                     "success-toast",
                     data.message || "تمت إضافة المنتج بنجاح"

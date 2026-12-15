@@ -160,7 +160,6 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-
     /*
      * مراقبة اختيار صورة جديدة
      */
@@ -176,11 +175,80 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     /*
+ * إزالة أخطاء النموذج السابقة
+ */
+function clearFormErrors() {
+
+    form.querySelectorAll(".field.has-error").forEach(field => {
+        field.classList.remove("has-error");
+    });
+
+    form.querySelectorAll(".help-text").forEach(helpText => {
+
+        if (helpText.dataset.originalText !== undefined) {
+            helpText.textContent = helpText.dataset.originalText;
+        }
+    });
+}
+
+
+    /*
+    * عرض أخطاء الحقول القادمة من Django
+    */
+    function showFormErrors(errors) {
+
+        // إزالة الأخطاء السابقة
+        clearFormErrors();
+
+        Object.entries(errors || {}).forEach(([fieldName, messages]) => {
+
+            // تحديد الحقل باستخدام name وليس id
+            const input = form.querySelector(
+                `[name="${CSS.escape(fieldName)}"]`
+            );
+
+            if (!input) return;
+
+            const field = input.closest(".field");
+
+            if (!field) return;
+
+            // إضافة تنسيق الخطأ
+            field.classList.add("has-error");
+
+            const helpText = field.querySelector(".help-text");
+
+            if (!helpText) return;
+
+            // الاحتفاظ بنص المساعدة الأصلي
+            if (helpText.dataset.originalText === undefined) {
+                helpText.dataset.originalText = helpText.textContent;
+            }
+
+            // استخراج رسائل الخطأ
+            const errorMessages = messages.map(error => {
+
+                if (typeof error === "object" && error !== null) {
+                    return error.message || "";
+                }
+
+                return error;
+            });
+
+            helpText.textContent = errorMessages.join(" ");
+        });
+    }
+
+    /*
      * إرسال النموذج بالكامل
      */
     form.addEventListener("submit", async function (event) {
         // إرسال نموذج المتجر وحفظ التعديلات عبر AJAX
         event.preventDefault();
+
+        // إزالة الأخطاء السابقة قبل محاولة الحفظ
+        clearFormErrors();
+
         const formData = new FormData(form);
         try {
             const response = await fetch(form.action, {
@@ -207,19 +275,16 @@ document.addEventListener("DOMContentLoaded", () => {
             }
 
             if (data.status === "error") {
-                // عرض أخطاء الحقول
-                Object.entries(data.errors || {}).forEach(([fieldName, errors]) => {
+                // عرض أخطاء جميع الحقول
+                showFormErrors(data.errors || {});
 
-                    const field = document.getElementById(`id_${fieldName}`);
+                // الانتقال إلى أول حقل يحتوي على خطأ
+                scrollToFirstError();
 
-                    if (!field) {
-                        return;
-                    }
-                    const fieldContainer = field.closest(".field");
-                    if (fieldContainer) {
-                        fieldContainer.classList.add("has-error");
-                    }
-                });
+                showToast(
+                    "failed-toast",
+                    "يرجى تصحيح الأخطاء الموجودة في النموذج."
+                );
 
                 return;
             }
