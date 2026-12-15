@@ -1,0 +1,97 @@
+{% extends "accounts/partials/log_base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="content">
+
+    <div class="sign-card">
+        
+        <div class="logo">
+            <img src="{% static "images/d-long-logo.png" %}" alt="شعار الموقع" width="120" height="40" >
+        </div>
+
+        <div class="card-title">
+            <h1>مرحبا بك </h1>
+            <p>انشئ حسابك لبدء الاستخدام</p>
+        </div>
+
+        <form class="card-fields" method="post">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="field-errors">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <div class="field {% if form.username.errors %}has-error{% endif %}">
+                <label for="username">{{ form.username.label }}</label>
+                <div class="input">
+                    <input id="username" name="username" type="text" placeholder="ادخل المعرف الخاص بك ..." autocomplete="off" >
+                    <i class="fa-solid fa-at"></i>
+                </div>
+                {% if form.username.errors %}
+                    <span class="help-text"> {{ form.username.errors.0 }} </span>
+                {% else %}
+                    <span class="help-text">{{ form.username.help_text }}</span>
+                {% endif %}
+            
+            </div>
+
+            {% for field in form  %}
+                {% if field.name != 'username' %}
+                    <div class="field {% if field.errors %}has-error{% endif %} ">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.errors %}
+                            <span class="help-text"> {{ field.errors.0 }} </span>
+                        {% endif %}
+                    </div>
+                {% endif %}
+            {% endfor %}
+
+        
+
+            <button type="submit" class="primary-btn" >تسجيل الدخول</button>
+            <a href="{% url "accounts:log_in" %}" class="card-redirect">  لديك حساب بالفعل؟ <span class="primary-cl" > سجل الدخول  </span> </a>
+
+        </form>
+
+        <span class="card-note"> بياناتك محمية و آمنة  <i class="fa-solid fa-shield-halved"></i> </span> 
+
+    </div>
+
+    <div class="features-card">
+        <div class="image">
+            <img src="{% static "images/log-in.png" %}" alt="تسجيل الدخول" width="300" height="240" >
+        </div>
+
+        <div class="card-title">
+            <h1>إدارة متجرك بكل <span class="primary-cl" >سهولة</span></h1>
+            <p>سوف نساعدك على إدارة منتجاتك وطلباتك وتطوير متجرك من مكان واحد.</p>
+        </div>
+
+        <div class="card-icons">
+
+            <div class="icon">
+                <i class="fa-regular fa-clock primary-cl"></i>
+                <span>سريع وسهل</span>
+            </div>
+
+            <div class="icon">
+                <i class="fa-solid fa-chart-column primary-cl"></i>
+                <span>تقارير دقيقة</span>
+            </div>
+
+            <div class="icon">
+                <i class="fa-solid fa-shield-halved primary-cl"></i>
+                <span>آمن و موثوق</span>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+    
+{% endblock content %}

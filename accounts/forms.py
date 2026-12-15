@@ -104,27 +104,28 @@ class StoreRegisterForm(forms.ModelForm):
             raise ValidationError("رقم الهاتف مستخدم بالفعل. يرجى التواصل مع الدعم الفني في حال كنت متأكداً انك لم تسجل به مسبقاً لحل المشكلة.")
         return phone_number1
 
-    def save(self, commit=True):
-        # 1️⃣ إنشاء User
-        user = User.objects.create_user(
-            username=self.cleaned_data['username'],
-            password=self.cleaned_data['password']
-        )
+    # تم استبدال الألية بسبب تفعيل التحقق انشاء الحسابات سيتم بعد التحقق بالتيليجرام
+    # def save(self, commit=True):
+    #     # 1️⃣ إنشاء User
+    #     user = User.objects.create_user(
+    #         username=self.cleaned_data['username'],
+    #         password=self.cleaned_data['password']
+    #     )
 
-        # 2️⃣ إنشاء Store
-        store = Store.objects.create(
-            owner=user,
-            name=self.cleaned_data['store_name'],
-            phone_number1=self.cleaned_data['phone_number1']
-        )
+    #     # 2️⃣ إنشاء Store
+    #     store = Store.objects.create(
+    #         owner=user,
+    #         name=self.cleaned_data['store_name'],
+    #         phone_number1=self.cleaned_data['phone_number1']
+    #     )
 
-        # 4️⃣ تحديد نوع الحساب
-        UserProfile.objects.create(
-            user=user,
-            user_type='vendor',
-            name=self.cleaned_data['name'],
-        )
-        return user
+    #     # 4️⃣ تحديد نوع الحساب
+    #     UserProfile.objects.create(
+    #         user=user,
+    #         user_type='vendor',
+    #         name=self.cleaned_data['name'],
+    #     )
+    #     return user
 
 # نموذج تسجيل الدخول
 class LoginForm(forms.Form):

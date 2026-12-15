@@ -1,0 +1,127 @@
+{% extends "accounts/partials/log_base.html" %}
+{% load static %}
+
+{% block content %}
+{% comment %} #change-later غير التنسيق {% endcomment %}
+<div class="content">
+
+    <div class="sign-card">
+        
+        <div class="logo">
+            <img src="{% static "images/d-long-logo.png" %}" alt="شعار الموقع" width="120" height="40" >
+        </div>
+
+
+            <div class="verification-container">
+
+                <h3>التحقق من رقم الهاتف</h3>
+
+                <div id="waiting-section">
+
+                    <p>
+                        افتح Telegram واضغط على زر مشاركة رقم هاتفك
+                        لإكمال عملية التسجيل.
+                    </p>
+
+                    <a href="{{ telegram_link }}" target="_blank" rel="noopener">
+                        فتح Telegram
+                    </a>
+
+                    <p id="verification-status">
+                        في انتظار التحقق من رقم الهاتف...
+                    </p>
+
+                </div>
+
+                <div id="success-section" hidden>
+
+                    <h3>تم إنشاء حسابك بنجاح!</h3>
+
+                    <p>
+                        أصبح حسابك جاهزاً للاستخدام في Simplex.
+                        اضغط على الزر أدناه للدخول إلى لوحة التحكم.
+                    </p>
+
+                    <a href="{% url 'accounts:finish_registration' registration.id %}">
+                        الدخول إلى لوحة التحكم
+                    </a>
+
+                </div>
+
+                <form id="csrf-form">
+                    {% csrf_token %}
+                </form>
+
+            </div>
+        
+    </div>
+
+
+</div>
+<script>
+
+const registrationUrl = "{% url 'accounts:complete_pending_registration' registration.id %}";
+
+const waitingSection = document.getElementById('waiting-section');
+const successSection = document.getElementById('success-section');
+const statusElement = document.getElementById('verification-status');
+
+const csrfToken = document.querySelector(
+    '[name=csrfmiddlewaretoken]'
+).value;
+
+let completed = false;
+
+
+async function checkRegistration() {
+
+    if (completed) return;
+
+    try {
+
+        const response = await fetch(registrationUrl, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': csrfToken,
+                'Content-Type': 'application/json'
+            }
+        });
+
+        const data = await response.json();
+
+        if (data.completed) {
+
+            completed = true;
+
+            waitingSection.hidden = true;
+            successSection.hidden = false;
+
+            return;
+        }
+
+        if (!response.ok) {
+            statusElement.textContent =
+                data.message || 'حدث خطأ أثناء التسجيل.';
+            return;
+        }
+
+        statusElement.textContent =
+            'في انتظار مشاركة رقم هاتفك من Telegram...';
+
+        setTimeout(checkRegistration, 2000);
+
+    } catch (error) {
+
+        statusElement.textContent =
+            'تعذر الاتصال بالخادم، سنحاول مجدداً...';
+
+        setTimeout(checkRegistration, 3000);
+    }
+
+}
+
+checkRegistration();
+
+</script>
+
+{% endblock %}

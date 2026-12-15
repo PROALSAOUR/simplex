@@ -96,3 +96,17 @@ async function validatePhoneNumber(inputElement, feedback, url) {
     });
 }
 //  =========================================================================
+// #change-later اضفها لصفحة انشاء حساب وتسجيل دخول
+// إظهار أو إخفاء كلمة المرور عند النقر على ايقونة العين.
+document.querySelectorAll(".trigger-password").forEach(icon => {
+    icon.addEventListener("click", () => {
+        const input = icon.closest(".input").querySelector("input");
+
+        const isPassword = input.type === "password";
+        input.type = isPassword ? "text" : "password";
+
+        icon.classList.toggle("fa-eye", !isPassword);
+        icon.classList.toggle("fa-eye-slash", isPassword);
+    });
+});
+// ====================================================================================

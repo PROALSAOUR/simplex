@@ -1,6 +1,10 @@
 from django.db import models
 from django.contrib.auth.models import User
 from admins.models import City
+import uuid
+from django.conf import settings
+
+
 """
 ======== بالنسبة للبائع ========
 تسجيل الدخول يتم من خلال اليوزرنيم والباسورد الخاصين بالبائع حيث يتم جلب المتجر المرتبط بهم والدخول اليه
@@ -80,3 +84,106 @@ class Store(models.Model):
     class Meta:
         verbose_name = 'متجر'
         verbose_name_plural = 'المتاجر'
+
+class PendingRegistration(models.Model):
+    """
+    لماذا نحتاج هذا النموذج؟
+    لأن المستخدم في مرحلة التسجيل لا يملك حساب User بعد، وبالتالي لا يمكن ربطه مباشرة بنموذج TelegramAccount.
+    سنحفظ بياناته مؤقتاً هنا، وبعد نجاح التحقق ننشئ الحساب الفعلي.
+    """
+    
+
+    id = models.UUIDField(
+        primary_key=True,
+        default=uuid.uuid4,
+        editable=False
+    )
+
+    # بيانات التسجيل التي اجتازت التحقق من النموذج
+    data = models.JSONField()
+
+    # كلمة المرور محفوظة بصيغة Django المشفرة، وليس كنص عادي
+    password_hash = models.CharField(max_length=128)
+
+    # بيانات حساب Telegram الذي بدأ عملية التسجيل
+    telegram_user_id = models.BigIntegerField(
+        null=True,
+        blank=True
+    )
+
+    chat_id = models.BigIntegerField(
+        null=True,
+        blank=True
+    )
+
+    expires_at = models.DateTimeField()
+
+    verified_at = models.DateTimeField(
+        null=True,
+        blank=True
+    )
+
+    completed_at = models.DateTimeField(
+        null=True,
+        blank=True
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f'Pending Registration - {self.id}'
+
+class VerificationCode(models.Model):
+
+    class Purpose(models.TextChoices):
+        
+        PASSWORD_RESET = 'password_reset', 'استعادة كلمة المرور'
+        PASSWORD_CHANGE = 'password_change', 'تغيير كلمة المرور'
+        #add-later  حاليا لا يوجد خيار لتغيير رقم الهاتف من قبل المستخدم ولكن يمكن للادارة تغييره له سيتم اضافة هذا الخيار لاحقاً في حال اردنا ان نسمح للمستخدم بتغيير رقم الهاتف بنفسه
+        PHONE_CHANGE = 'phone_change', 'تغيير رقم الهاتف' 
+
+    id = models.UUIDField(
+        primary_key=True,
+        default=uuid.uuid4,
+        editable=False
+    )
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='verification_codes'
+    )
+
+    phone_number = models.CharField(max_length=20)
+
+    purpose = models.CharField(
+        max_length=30,
+        choices=Purpose.choices
+    )
+
+    code_hash = models.CharField(max_length=128)
+
+    attempts = models.PositiveSmallIntegerField(default=0)
+
+    is_verified = models.BooleanField(default=False)
+
+    expires_at = models.DateTimeField()
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    used_at = models.DateTimeField(
+        null=True,
+        blank=True
+    )
+
+    class Meta:
+        verbose_name = 'رمز تحقق'
+        verbose_name_plural = 'رموز التحقق'
+        indexes = [
+            models.Index(
+                fields=['user', 'purpose', '-created_at']
+            )
+        ]
+
+    def __str__(self):
+        return f'{self.user} - {self.purpose}'

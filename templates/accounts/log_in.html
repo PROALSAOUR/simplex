@@ -48,7 +48,7 @@
                 {% if form.password.errors %}
                     <span class="help-text"> {{ form.password.errors.0 }} </span>
                 {% endif %}
-                <a class="help-text primary-cl">نسيت كلمة المرور؟</a>
+                <a href="{% url "accounts:forget_password" %}" class="help-text primary-cl">نسيت كلمة المرور؟</a>
             </div>
 
             <button type="submit" class="primary-btn" >تسجيل الدخول</button>

@@ -45,6 +45,7 @@ INSTALLED_APPS = [
     'accounts',
     'orders',
     'invoices',
+    'notifications',
     
     "django_ckeditor_5",
     "django_celery_beat",
@@ -272,3 +273,8 @@ CELERY_BEAT_SCHEDULE = {
 # ====================================================================
 
 COMMISSION_RATE = 5.00  # نسبة العمولة الافتراضية من اجمالي مبيعات المتجر
+
+# ====================================================================
+# إعدادات بوت تيليجرام.
+TELEGRAM_BOT_TOKEN = "9033635297:AAFjgzwKUbkgsgye_7bO-omatUXco2rZNRk" #change-later اخفي التوكن في ملف منفصل
+TELEGRAM_BOT_USERNAME = 'SimplexNotificationsBot'
