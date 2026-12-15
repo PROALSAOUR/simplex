@@ -80,10 +80,6 @@
         </button>
 
         <div id="account-menu" class="account-menu small-menu">
-            <a href="{% url "accounts:account_details" %}" class="menu-link">
-                إعدادات الحساب
-            <i class="fa-solid fa-user-pen"></i>
-            </a>
 
             {% if USER_TYPE == "vendor" %}
                 <a href="{% url "accounts:store_details" STORE_ID %}" class="menu-link">

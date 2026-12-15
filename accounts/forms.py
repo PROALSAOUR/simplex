@@ -104,29 +104,6 @@ class StoreRegisterForm(forms.ModelForm):
             raise ValidationError("رقم الهاتف مستخدم بالفعل. يرجى التواصل مع الدعم الفني في حال كنت متأكداً انك لم تسجل به مسبقاً لحل المشكلة.")
         return phone_number1
 
-    # تم استبدال الألية بسبب تفعيل التحقق انشاء الحسابات سيتم بعد التحقق بالتيليجرام
-    # def save(self, commit=True):
-    #     # 1️⃣ إنشاء User
-    #     user = User.objects.create_user(
-    #         username=self.cleaned_data['username'],
-    #         password=self.cleaned_data['password']
-    #     )
-
-    #     # 2️⃣ إنشاء Store
-    #     store = Store.objects.create(
-    #         owner=user,
-    #         name=self.cleaned_data['store_name'],
-    #         phone_number1=self.cleaned_data['phone_number1']
-    #     )
-
-    #     # 4️⃣ تحديد نوع الحساب
-    #     UserProfile.objects.create(
-    #         user=user,
-    #         user_type='vendor',
-    #         name=self.cleaned_data['name'],
-    #     )
-    #     return user
-
 # نموذج تسجيل الدخول
 class LoginForm(forms.Form):
     username = forms.CharField(
@@ -145,48 +122,6 @@ class LoginForm(forms.Form):
             'required': 'كلمة المرور مطلوبة',
         }
     )
-
-# نموذج تعديل حساب مستخدم ( الاسم + المعرف)
-class AccountUpdateForm(forms.ModelForm):
-    
-    username = forms.CharField(
-        label='المعرف',
-        help_text = 'المعرف هو اسم المستخدم الذي ستسجل به الدخول. يجب أن يتكون من أحرف إنجليزية وأرقام فقط، ولا يحتوي على فراغات.',
-        error_messages={
-            'required': 'المعرف  مطلوب',
-            'invalid': 'اسم المستخدم غير صالح',
-        },
-        widget=forms.TextInput(attrs={
-            'id': 'username',
-            'placeholder': '(مثل: example1)'
-        })
-    )
-    
-    class Meta:
-        model = UserProfile
-        fields = ['name']
-        error_messages = {
-            'name': {
-                'required': 'الاسم مطلوب',
-            }
-        }
-    
-    def __init__(self, *args, user=None, **kwargs):
-        # الاحتفاظ بالمستخدم للتحقق من كلمة المرور والمعرف.
-        super().__init__(*args, **kwargs)
-        self.user = user
-
-        if user:
-            self.fields['name'].initial = user.userprofile.name
-            self.fields['username'].initial = user.username
-            
-    def clean_username(self):
-        # التحقق من صلاحية المعرف وعدم استخدامه من حساب آخر.
-        username = self.cleaned_data['username'].strip()
-
-        validate_username(username, self.user.pk)
-
-        return username
 
 # نموذج تعديل كلمة مرور مستخدم 
 class PasswordChangeForm(forms.Form):
@@ -296,6 +231,7 @@ class PasswordChangeForm(forms.Form):
             if hasattr(self, 'cleaned_data')
             else False
         )
+
 # نموذج تعديل جميع بيانات المتجر من نموذج واحد
 class StoreUpdateForm(forms.ModelForm):
     check_orders = forms.BooleanField(
@@ -303,6 +239,13 @@ class StoreUpdateForm(forms.ModelForm):
         label=Store._meta.get_field('check_orders').verbose_name,
         help_text=Store._meta.get_field('check_orders').help_text,
     )
+    
+    owner_name = forms.CharField(
+        max_length=20,
+        label='اسم المالك',
+        help_text='أدخل الاسم الأول والاسم الأخير',
+    )
+    
     class Meta:
         model = Store
         fields = [
@@ -314,6 +257,20 @@ class StoreUpdateForm(forms.ModelForm):
             'instagram',
             'tiktok',
         ]
+        
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        # تعيين اسم مالك المتجر الحالي
+        self.fields['owner_name'].initial = self.instance.owner.userprofile.name
+
+    def clean_owner_name(self):
+        owner_name = self.cleaned_data['owner_name'].strip()
+
+        if len(owner_name) < 2:
+            raise ValidationError('يجب أن يتكون الاسم من حرفين على الأقل.')
+
+        return owner_name
 
     def clean_name(self):
         # التحقق من صحة اسم المتجر
@@ -348,13 +305,23 @@ class StoreUpdateForm(forms.ModelForm):
             value = self.cleaned_data.get('check_orders')
     
             return bool(value)
+        
+    def save(self, commit=True):
+        store = super().save(commit=commit)
+
+        if commit:
+            # تحديث اسم مالك المتجر
+            owner_profile = store.owner.userprofile
+            owner_profile.name = self.cleaned_data['owner_name']
+            owner_profile.save(update_fields=['name'])
+
+        return store
             
 class StoreAdminUpdateForm(StoreUpdateForm):
     class Meta(StoreUpdateForm.Meta):
-        # نموذج الإدارة يحتوي أيضًا على حالة المتجر ورقم الهاتف والتليجرام
+        # نموذج الإدارة يحتوي أيضًا على حالة المتجر ورقم الهاتف 
         fields = StoreUpdateForm.Meta.fields + [
             'status',
-            'telegram',
             'phone_number1',
         ]
 

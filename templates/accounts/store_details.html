@@ -43,6 +43,40 @@
         <div  class="settings-panel">
             <div class="panel-header">
                 <div class="panel-heading">
+                    <i class="panel-icon fa-solid fa-user"></i>
+                    <div class="panel-title">
+                        <h2>تفاصيل الحساب</h2>
+                        <p>الاسم، كلمة المرور </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel-content">
+                <div class="fields-container">
+
+                    <div class="field">
+                        <label for="{{ form.owner_name.id_for_label }}">{{ form.owner_name.label }}</label>
+                        <div class="input">
+                            {{ form.owner_name }}
+                            <i class="fa-solid fa-user"></i>
+                        </div>
+                        <span class="help-text">{{ form.owner_name.help_text }}</span>
+                    </div>
+                    
+                    <div class="field">
+                        {% comment %} #change-later غير التنسيق لاحقا {% endcomment %}
+                        <a href="{% url "accounts:forget_password" %}" class="help-text primary-cl"> لتغيير كلمة المرور انقر هنا  </a>
+                    </div>
+
+                </div>
+
+
+            </div>
+        </div>
+
+        <div class="settings-panel">
+            <div class="panel-header">
+                <div class="panel-heading">
                     <i class="panel-icon fa-solid fa-shop"></i>
                     <div class="panel-title">
                         <h2>تفاصيل المتجر</h2>
@@ -309,30 +343,6 @@
 
                         <div class="field">
 
-                            <label for="{{ form.telegram.id_for_label }}">
-                                <i class="fa-brands fa-telegram telegram"></i>
-                                تيليجرام
-                            </label>
-
-                            <div class="input">
-
-                                {{ form.telegram }}
-
-                                <a
-                                    id="telegram_link"
-                                    href="#"
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                >
-                                    <i class="fa-solid fa-arrow-up-right-from-square"></i>
-                                </a>
-
-                            </div>
-
-                        </div>
-
-                        <div class="field">
-
                             <label for="{{ form.phone_number1.id_for_label }}">
                                 <i class="fa-solid fa-phone-volume phone-call"></i>
                                 رقم الهاتف
@@ -358,7 +368,6 @@
             </div>
         </div>
 
-
     </form>
 
 {% endblock content %}
@@ -367,7 +376,6 @@
 {% comment %} Page Scripts {% endcomment %}
 {% block page_scripts %}
     <script src="{% static "js/fields.js" %}"></script>
-    <script src="{% static "js/accounts/validators.js" %}"></script>
     <script src="{% static "js/accounts/edit_store.js" %}"></script>
 
 {% endblock %}

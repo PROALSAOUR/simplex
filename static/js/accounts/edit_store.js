@@ -203,8 +203,6 @@ document.addEventListener("DOMContentLoaded", () => {
                     window.location.reload();
                 }, 500);
                 
-
-                
                 return;
             }
 

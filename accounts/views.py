@@ -18,50 +18,6 @@ from accounts.validators import validate_username, get_redirect_url_for_user,  g
 from accounts.verification import *
 
 
-@login_required(login_url='accounts:log_in') 
-def account_details(request):
-    """
-    الدالة المسؤولة عن عرض الصفحة التي  تحتوي على بيانات الحساب الخاص بالبائع 
-    يمكن فقط للبائعين الدخول اليها 
-    """
-    account_form = AccountUpdateForm(user=request.user)
-    password_form = PasswordChangeForm(user=request.user)
-    
-    context = {
-        'account_form': account_form,
-        'password_form': password_form,
-    }
-    return render(request, 'accounts/account_details.html', context)
-
-@login_required(login_url='accounts:log_in')
-@require_POST
-def edit_account_details(request):
-    # التحقق من بيانات الحساب قبل حفظها.
-    user = request.user
-    form = AccountUpdateForm(request.POST, user=user)
-
-    if not form.is_valid():
-        return JsonResponse({
-            'status': 'error',
-            'message': 'يرجى تصحيح الأخطاء المدخلة.',
-            'errors': form.errors.get_json_data(),
-        })
-
-    with transaction.atomic():
-        # تحديث بيانات الحساب.
-        user.username = form.cleaned_data['username']
-        user.userprofile.name = form.cleaned_data['name']
-
-        user.save()
-        user.userprofile.save()
-
-    return JsonResponse({
-        'status': 'success',
-        'message': 'تم تعديل بيانات الحساب بنجاح.',
-        'name': user.userprofile.name,
-        'username': user.username,
-    })
-
 @login_required(login_url='accounts:log_in')
 def store_details(request, sid):
     # عرض بيانات المتجر أو حفظ جميع تعديلاته من نموذج واحد
@@ -96,6 +52,7 @@ def store_details(request, sid):
                 "message": "تم حفظ تعديلات المتجر بنجاح",
 
                 "name": store.name,
+                "owner_name": store.owner.userprofile.name,
                 "location":store.location.name if store.location else "",
                 "store_status": store.get_status_display(),
                 "check_orders": store.get_check_orders_display(),
@@ -105,7 +62,6 @@ def store_details(request, sid):
                 "tiktok": store.tiktok,
 
                 "phone_number1": store.phone_number1,
-                "telegram": store.telegram,
 
                 "logo_url": store.logo.url if store.logo else "",
             })
@@ -437,6 +393,7 @@ def forget_password(request):
             )
 
     return render(request, 'accounts/forget_password.html')
+
 def verify_password_reset(request):
 
     code_id = request.session.get('password_reset_code_id')

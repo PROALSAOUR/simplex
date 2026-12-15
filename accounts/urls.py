@@ -4,8 +4,6 @@ from accounts.views import *
 app_name = 'accounts'
 
 urlpatterns = [
-    path('details/', account_details, name='account_details'), 
-    path('edit/details/', edit_account_details, name='edit_account_details'), 
     
     path('store/<int:sid>/details/', store_details, name='store_details'), 
 
