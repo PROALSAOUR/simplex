@@ -94,6 +94,13 @@ class LoginForm(forms.Form):
             'required': 'كلمة المرور مطلوبة',
         }
     )
+    
+    def clean_phone_number(self):
+        phone_number = self.cleaned_data['phone_number'].strip()
+        phone_number = validate_phone_number(phone_number)
+
+        return phone_number
+    
 
 # نموذج تعديل كلمة مرور مستخدم 
 class PasswordChangeForm(forms.Form):

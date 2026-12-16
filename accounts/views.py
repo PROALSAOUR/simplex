@@ -13,7 +13,7 @@ from notifications.models import TelegramLinkToken
 from accounts.models import PendingRegistration, UserProfile 
 from accounts.services import create_pending_registration , complete_registration
 from accounts.forms import *
-from accounts.validators import  get_redirect_url_for_user,  get_user_type 
+from accounts.validators import  get_redirect_url_for_user,  get_user_type , validate_phone_number
 from accounts.verification import *
 
 
@@ -321,7 +321,7 @@ def forget_password(request):
             verification, status = request_password_reset(phone_number)
             if status == 'sent' and verification:
 
-                request.session['password_reset_phone'] = normalize_phone_number(
+                request.session['password_reset_phone'] = validate_phone_number(
                     phone_number
                 )
 
@@ -346,13 +346,12 @@ def forget_password(request):
                 )
 
             else:
-                messages.success(
+                messages.error(
                     request,
                     'يرجى اعادة التحقق من رقم الهاتف والمحاولة مرة اخرى'
                 )
 
-        except Exception:
-            print('Password reset OTP sending failed')
+        except Exception as e:
 
             messages.error(
                 request,
@@ -418,7 +417,6 @@ def verify_password_reset(request):
     
 @require_POST
 def resend_password_reset_code(request):
-
     phone_number = request.session.get('password_reset_phone')
 
     if not phone_number:
@@ -432,19 +430,19 @@ def resend_password_reset_code(request):
             request.session.pop('password_reset_verified', None)
 
         if status == 'cooldown':
-            messages.warning(
+            messages.error(
                 request,
                 'يرجى الانتظار 60 ثانية قبل طلب رمز جديد.'
             )
 
         elif status == 'limit':
-            messages.warning(
+            messages.error(
                 request,
                 'لقد وصلت إلى الحد الأقصى لإرسال الرموز. حاول بعد 5 دقائق.'
             )
 
         else:
-            messages.info(
+            messages.success(
                 request,
                 'إذا كان الحساب مؤهلاً للاستعادة، فسيتم إرسال رمز جديد.'
             )
@@ -497,7 +495,7 @@ def set_new_password(request):
                 )
 
                 if was_authenticated:
-                    return redirect('accounts:account_details')
+                    return redirect('accounts:store_details')
                 
                 return redirect('accounts:log_in')
                 

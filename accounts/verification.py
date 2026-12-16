@@ -1,32 +1,17 @@
-import re
 import secrets
 
 from datetime import timedelta
 
 from django.contrib.auth.hashers import make_password, check_password
 from django.contrib.auth.password_validation import validate_password
+from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.utils import timezone
 
-from accounts.models import Store, VerificationCode
+from accounts.models import VerificationCode
 from notifications.telegram import send_message
-
-def normalize_phone_number(phone):
-    """توحيد صيغة رقم الهاتف الليبي."""
-
-    phone = re.sub(r'\D', '', str(phone))
-
-    if phone.startswith('00218'):
-        phone = phone[2:]
-
-    elif phone.startswith('0'):
-        phone = '218' + phone[1:]
-
-    elif not phone.startswith('218'):
-        phone = '218' + phone
-
-    return phone
+from accounts.validators import validate_phone_number
 
 def request_password_reset(phone_number):
     """
@@ -39,28 +24,18 @@ def request_password_reset(phone_number):
 
     now = timezone.now()
 
-    normalized_phone = normalize_phone_number(phone_number)
+    normalized_phone = validate_phone_number(phone_number)
+    
+    User = get_user_model()
 
-    # إنشاء الصيغ المحتملة للرقم للبحث في قاعدة البيانات.
-    local_phone = '0' + normalized_phone[3:]
+    user = User.objects.filter(
+        userprofile__phone_number=normalized_phone,
+        userprofile__user_type='vendor'
+    ).select_related('userprofile').first()
 
-    phone_variants = [
-        normalized_phone,
-        '+' + normalized_phone,
-        '00' + normalized_phone,
-        local_phone,
-        f'{local_phone[:3]}-{local_phone[3:]}',
-    ]
-
-    store = Store.objects.filter(
-        phone_number1__in=phone_variants,
-        owner__userprofile__user_type='vendor'
-    ).select_related('owner').first()
-
-    if not store:
+    if not user:
         return None, 'unavailable'
 
-    user = store.owner
 
     # الحصول على حساب Telegram المرتبط بالمستخدم.
     try:
@@ -75,7 +50,6 @@ def request_password_reset(phone_number):
     with transaction.atomic():
 
         # إعادة قراءة المستخدم مع قفله.
-        from django.contrib.auth import get_user_model
         User = get_user_model()
 
         user = User.objects.select_for_update().get(pk=user.pk)

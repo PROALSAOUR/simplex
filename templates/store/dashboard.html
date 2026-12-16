@@ -17,7 +17,12 @@
             <div class="section-content">
                 
                 <div class="section-details">
-                    <h1>مرحبا {{ user_name }} 👋</h1>
+                    <h1>مرحبا 
+                        {% if user_name %}
+                            {{ user_name }} 
+                        {% endif %}
+                        👋</h1>
+
                     <p> نظرة عامة على متجرك اليوم.</p>
                 </div>
             </div>

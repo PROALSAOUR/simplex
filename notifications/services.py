@@ -1,35 +1,16 @@
 import hashlib
 import secrets
-
 from datetime import timedelta
-
 from django.conf import settings
 from accounts.models import PendingRegistration
-
 from django.db import transaction
 from django.utils import timezone
-
+from accounts.validators import validate_phone_number
 from notifications.telegram import request_contact, send_message
 from notifications.models import TelegramLinkToken
 
-def normalize_phone_number(phone):
-    import re
-
-    phone = re.sub(r'\D', '', str(phone))
-
-    if phone.startswith('00218'):
-        phone = phone[2:]
-
-    elif phone.startswith('0'):
-        phone = '218' + phone[1:]
-
-    elif not phone.startswith('218'):
-        phone = '218' + phone
-
-    return phone
-    
 def process_registration_link(token, telegram_user, chat_id):
-
+    #change-later مشكلة محتملة في process_registration_link: يتم تعليم الرمز بأنه مستخدم قبل نجاح request_contact
     token_hash = hashlib.sha256(token.encode()).hexdigest()
 
     with transaction.atomic():
@@ -124,11 +105,11 @@ def process_contact(message):
         if not registration:
             return False
 
-        registered_phone = normalize_phone_number(
+        registered_phone = validate_phone_number(
             registration.data.get('phone_number', '')
         )
 
-        telegram_phone = normalize_phone_number(
+        telegram_phone = validate_phone_number(
             contact.get('phone_number', '')
         )
 
@@ -195,7 +176,6 @@ def process_telegram_message(update):
         process_contact(message)
 
 # ==============================================================
-
 
 def create_telegram_link_token(purpose, user=None, registration=None):
     """إنشاء رابط مؤقت لربط محادثة Telegram."""

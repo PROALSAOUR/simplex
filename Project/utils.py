@@ -38,4 +38,3 @@ def compress_image(image_file, quality=85, max_width=1920):
     file_name = base_name.rsplit(".", 1)[0] + ".jpg"
     
     return ContentFile(output.read(), name=file_name)
-
